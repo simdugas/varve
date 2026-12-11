@@ -5,8 +5,8 @@
 #   rustup target add aarch64-unknown-linux-gnu \
 #       x86_64-unknown-linux-musl aarch64-unknown-linux-musl
 #
-# The linkers and qemu runners are set in .cargo/config.toml. No nightly
-# is needed here; fuzzing has its own script and setup, scripts/fuzz.sh
+# The linkers are set in .cargo/config.toml. No nightly is needed here;
+# fuzzing has its own script and setup, scripts/fuzz.sh
 # (`rustup toolchain install nightly`, `cargo install cargo-fuzz`).
 #
 
@@ -15,6 +15,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
 ARM=aarch64-unknown-linux-gnu
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu"
 STEPS=("$@")
 [ ${#STEPS[@]} -eq 0 ] && STEPS=(aarch64 qemu musl)
 
