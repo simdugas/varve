@@ -1,0 +1,6 @@
+group_commit-100B        13502 flushes, mean 0.62 ms, 19 of 87 s slow (> 1.2 ms)
+group_commit-1KiB        10861 flushes, mean 1.09 ms, 35 of 73 s slow (> 1.2 ms)
+group_commit-1KiB-4p     10845 flushes, mean 1.40 ms, 43 of 63 s slow (> 1.2 ms)
+fsync-100B               15481 flushes, mean 1.14 ms, 43 of 87 s slow (> 1.2 ms)
+fsync-1KiB               11388 flushes, mean 1.37 ms, 46 of 73 s slow (> 1.2 ms)
+fsync-1KiB-4p            20790 flushes, mean 0.64 ms, 22 of 58 s slow (> 1.2 ms)

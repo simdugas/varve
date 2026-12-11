@@ -1,0 +1,15 @@
+# Cross-compilation for aarch64 and static musl builds. Needs
+# `gcc-aarch64-linux-gnu` and `qemu-user` (Debian/Ubuntu packages) and the
+# rustup targets; see scripts/cross.sh. Native builds don't read any of this.
+
+[target.aarch64-unknown-linux-gnu]
+linker = "aarch64-linux-gnu-gcc"
+# `cargo test --target aarch64-unknown-linux-gnu` runs the test binaries
+# under user-mode qemu, with the cross sysroot for the dynamic loader.
+runner = ["qemu-aarch64", "-L", "/usr/aarch64-linux-gnu"]
+
+[target.aarch64-unknown-linux-musl]
+# rustc links musl's own (self-contained) crt and libc, so the glibc cross
+# gcc only drives the linker. Static binaries need no `-L` under qemu.
+linker = "aarch64-linux-gnu-gcc"
+runner = ["qemu-aarch64"]

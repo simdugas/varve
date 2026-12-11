@@ -1,0 +1,37 @@
+# /etc/varve/varved.toml: sample configuration for varved under systemd.
+# Every key is described in docs/guide/src/configuration.md. Unknown keys
+# are errors; changes need a restart.
+
+# Created by StateDirectory=varve in varved.service. Must be ext4 or xfs on
+# local storage (O_DIRECT), not tmpfs.
+data_dir = "/var/lib/varve"
+
+# "memory" | "group_commit" | "fsync"
+durability = "group_commit"
+
+# Data-plane threads, each pinned to a CPU. Default: usable CPUs - 1.
+#cores = 3
+
+# I/O memory pool for all cores together. Default: 8 MiB per core, at
+# least 64 MiB.
+#memory_pool_bytes = "512MiB"
+
+#max_batch_bytes = "1MiB"
+#shutdown_timeout = "10s"          # keep below TimeoutStopSec in the unit
+log_level = "info"
+
+[listen]
+tcp_bind = "127.0.0.1"             # no TLS or auth: keep it local or firewalled
+tcp_base_port = 7400               # core i listens on 7400 + i
+uds_dir = "/run/varve"             # RuntimeDirectory=varve in the unit
+
+[group_commit]
+interval = "2ms"
+max_pending_bytes = "1MiB"
+
+# One [[topic]] per topic. Topics exist only here.
+[[topic]]
+name = "events"
+segment_bytes = "64MiB"
+retention_bytes = "4GiB"
+retention_age = "7d"

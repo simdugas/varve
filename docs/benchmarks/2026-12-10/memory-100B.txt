@@ -1,0 +1,25 @@
+bench-memory: --max, 1 producer, 100 B values, 5 s steps
+TARGET REC/S  ACKED REC/S  MB/S   ACK P50   ACK P99   ACK P999  PRODUCER CPU  RESULT
+1,000         1,000        0.1    4.47ms    7.46ms    7.57ms    1%            pass
+2,000         2,000        0.2    4.35ms    7.75ms    7.85ms    1%            pass
+4,000         4,000        0.4    4.12ms    7.09ms    7.67ms    1%            pass
+8,000         8,000        0.8    4.08ms    7.09ms    7.42ms    1%            pass
+16,000        15,999       1.6    4.10ms    7.12ms    7.64ms    1%            pass
+32,000        32,000       3.2    4.08ms    7.15ms    7.21ms    2%            pass
+64,000        63,999       6.4    4.12ms    7.23ms    7.34ms    2%            pass
+128,000       127,998      12.8   4.16ms    7.36ms    7.44ms    4%            pass
+256,000       255,954      25.6   4.23ms    7.61ms    7.71ms    7%            pass
+512,000       511,939      51.2   4.14ms    7.25ms    7.93ms    14%           pass
+1,024,000     1,023,880    102.4  4.81ms    8.37ms    8.62ms    24%           pass
+2,048,000     2,047,721    204.8  3.92ms    6.48ms    13.13ms   48%           pass
+4,096,000     4,095,552    409.6  3.35ms    5.00ms    10.12ms   84%           pass
+8,192,000     4,914,402    491.4  1.00s     1.98s     2.00s     100%          fail
+6,144,000     4,919,332    491.9  502.53ms  988.67ms  998.40ms  100%          fail
+5,120,000     4,906,689    490.7  105.47ms  209.41ms  211.84ms  100%          pass
+5,632,000     4,893,984    489.4  319.74ms  651.26ms  657.41ms  100%          fail
+peak           4,919,332 rec/s  491.9 MB/s
+sustainable    4,096,000 rec/s  409.6 MB/s (ack p99 under 50.00ms)
+catch-up read  18,769,385 rec/s  1876.9 MB/s (1 consumer)
+client cpu     producer-0 34%, catch-up-0 64%
+server         core 0: 16567 fsyncs, 15018692288 bytes written, 0 backpressure waits
+client-bound: this is a lower bound on the server's max (a producer used over 90% of a CPU during a step)

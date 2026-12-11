@@ -1,0 +1,51 @@
+[workspace]
+resolver = "3"
+members = ["crates/varve-proto", "crates/varve-server", "crates/varve-client", "crates/varve-cli"]
+# cargo-fuzz targets (nightly only), built on their own.
+exclude = ["fuzz"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/simdugas/varve"
+publish = false
+
+# Runtime dependencies are governed by ADR 0002: each one needs justification,
+# default features are off unless required.
+[workspace.dependencies]
+varve-proto = { path = "crates/varve-proto" }
+varve-client = { path = "crates/varve-client" }
+varve-server = { path = "crates/varve-server" }
+# io_uring only — no legacy epoll driver (ADR 0001).
+monoio = { version = "0.2.4", default-features = false, features = ["iouring", "async-cancel"] }
+libc = "0.2.191"
+# Config file only; `serde` is needed for the Table type, not derive (ADR 0016).
+toml = { version = "1.2.3", default-features = false, features = ["std", "parse", "serde"] }
+# Block format only; no frame format / twox-hash (ADR 0006).
+lz4_flex = { version = "0.14.2", default-features = false, features = ["std", "safe-encode", "safe-decode", "checked-decode"] }
+# Argument parsing for `varved` and `varve`; no `color` (ADR 0002).
+clap = { version = "4.6.10", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "suggestions", "env"] }
+# CLI-only (`varve`, ADR 0002): never used by the server or the client library.
+serde = { version = "1.0.229", default-features = false, features = ["std", "derive"] }
+serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
+base64 = { version = "0.23.1", default-features = false, features = ["std"] }
+humantime = "2.4.0"
+clap_complete = { version = "4.6.12", default-features = false }
+# `varve bench` latency histograms; no serialization, no `flate2` (ADR 0002).
+hdrhistogram = { version = "7.6.0", default-features = false }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+undocumented_unsafe_blocks = "warn"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+debug = "line-tables-only"

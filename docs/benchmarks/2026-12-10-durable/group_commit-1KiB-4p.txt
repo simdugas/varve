@@ -1,0 +1,19 @@
+bench-group: --max, 4 producers, 1024 B values, 5 s steps
+TARGET REC/S  ACKED REC/S  MB/S   ACK P50   ACK P99   ACK P999  PRODUCER CPU  RESULT
+4,000         4,000        4.1    11.77ms   22.57ms   27.65ms   1%            pass
+8,000         7,999        8.2    11.65ms   21.44ms   27.04ms   1%            pass
+16,000        15,998       16.4   11.64ms   20.72ms   26.66ms   1%            pass
+32,000        31,995       32.8   9.18ms    17.34ms   24.83ms   1%            pass
+64,000        63,992       65.5   6.74ms    11.24ms   13.96ms   2%            pass
+128,000       127,986      131.1  7.02ms    11.64ms   13.52ms   3%            pass
+256,000       255,964      262.1  9.64ms    159.62ms  184.19ms  6%            pass
+512,000       511,979      524.3  8.94ms    18.75ms   26.93ms   11%           pass
+1,024,000     495,986      507.9  1.06s     4.24s     4.32s     16%           fail
+768,000       494,729      506.6  1.08s     2.61s     2.71s     12%           fail
+640,000       472,404      483.7  370.94ms  3.45s     3.51s     13%           fail
+576,000       484,143      495.8  174.34ms  3.41s     3.53s     12%           fail
+peak           511,979 rec/s  524.3 MB/s
+sustainable    512,000 rec/s  524.3 MB/s (ack p99 under 50.00ms)
+catch-up read  896,737 rec/s  918.3 MB/s (1 consumer)
+client cpu     producer-3 6%, producer-2 5%, producer-0 6%, producer-1 6%, catch-up-0 21%
+server         core 1: 9947 fsyncs, 15331772478 bytes written, 565 backpressure waits

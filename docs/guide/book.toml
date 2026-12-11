@@ -1,0 +1,10 @@
+[book]
+title = "Varve"
+description = "A single-node, durable message bus for Linux, built on io_uring"
+language = "en"
+src = "src"
+
+[output.html]
+site-url = "/varve/"
+git-repository-url = "https://github.com/simdugas/varve"
+edit-url-template = "https://github.com/simdugas/varve/edit/main/docs/guide/{path}"

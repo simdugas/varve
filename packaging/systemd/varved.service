@@ -1,0 +1,91 @@
+# systemd unit for varved, the Varve log bus server.
+#
+# Install (as root):
+#   install -m 0755 target/release/varved /usr/bin/varved
+#   install -m 0644 packaging/systemd/varved.service /etc/systemd/system/
+#   install -m 0644 packaging/systemd/varve.sysusers /etc/sysusers.d/varve.conf
+#   install -D -m 0644 packaging/systemd/varved.toml /etc/varve/varved.toml
+#   systemd-sysusers && systemctl daemon-reload && systemctl enable --now varved
+#
+# See docs/guide/src/systemd.md.
+# Checked with `systemd-analyze verify`; not yet run under systemd.
+
+[Unit]
+Description=Varve log bus
+After=local-fs.target network.target
+RequiresMountsFor=/var/lib/varve
+
+[Service]
+# varved runs in the foreground and has no sd_notify readiness: it is
+# ready when it logs "main started".
+Type=exec
+ExecStart=/usr/bin/varved --config /etc/varve/varved.toml
+# Never add --force-truncate here: it is a one-time decision to lose data.
+
+User=varve
+Group=varve
+# If kernel.io_uring_disabled = 1, io_uring is limited to the group in
+# kernel.io_uring_group: add it here, e.g. SupplementaryGroups=io_uring.
+#SupplementaryGroups=
+
+# data_dir = "/var/lib/varve" and uds_dir = "/run/varve" in the config.
+# systemd creates both, owned by varve; /run/varve is removed on stop and
+# varved recreates its sockets at the next start.
+StateDirectory=varve
+StateDirectoryMode=0750
+RuntimeDirectory=varve
+RuntimeDirectoryMode=0750
+# Sockets are created with this umask: 0007 lets members of the varve group
+# connect.
+UMask=0007
+
+# Graceful shutdown (ADR 0013): SIGTERM drains, syncs every log and exits.
+# varved gives up after shutdown_timeout (default 10s); systemd waits a
+# little longer before SIGKILL, which is safe anyway (startup recovers).
+KillSignal=SIGTERM
+TimeoutStopSec=20s
+
+Restart=on-failure
+# Exit 78 (EX_CONFIG) means varved can't start until something is changed:
+# an invalid config, an unknown --force-truncate name, or a refused
+# preflight (kernel, io_uring sysctl). Retrying can't help.
+RestartPreventExitStatus=78
+# An immediate restart after a crash is safe: startup waits (up to 10 s)
+# until the dead server's io_uring writes have landed (the startup
+# interlock, ADR 0009). The delay only avoids a tight restart loop, and is
+# an extra precaution.
+RestartSec=1s
+
+# Every segment of every topic stays open, plus one descriptor per client
+# connection.
+LimitNOFILE=65536
+# Before Linux 5.12, io_uring rings are charged to RLIMIT_MEMLOCK; the old
+# 64 KiB default is too small for even one core's ring.
+LimitMEMLOCK=infinity
+
+# Hardening. None of these filters the io_uring_* system calls (no
+# SystemCallFilter=), and none restricts sched_setaffinity (cores pin
+# themselves to CPUs) or raising the retention thread's nice value.
+# O_DIRECT works on any regular file the service can write.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/varve /run/varve
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

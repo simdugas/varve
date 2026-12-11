@@ -1,0 +1,34 @@
+[global]
+line-length = 90
+exclude = [
+  "target/",
+  "docs/guide/book/",
+  "**/.venv/",
+  "**/node_modules/",
+  "**/.pytest_cache/",
+]
+
+[MD003]
+style = "atx"
+
+[MD004]
+style = "dash"
+
+[MD013]
+line-length = 90
+code-blocks = false
+tables = false
+
+[MD033]
+allowed-elements = ["p", "img", "a"]
+
+[MD046]
+style = "fenced"
+
+[MD048]
+style = "backtick"
+
+[per-file-ignores]
+"README.md" = ["MD041"]
+"docs/guide/src/SUMMARY.md" = ["MD025"]
+"changelog.d/*.md" = ["MD041"]

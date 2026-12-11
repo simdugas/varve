@@ -1,0 +1,8 @@
+date:       2026-12-10
+cpu:        AMD Ryzen 5 5600X 6-Core Processor
+kernel:     7.0.0-44-generic
+filesystem: ext4 on /dev/nvme0n1p5
+device:     Sabrent Rocket 4.0 2TB
+load:       0.07
+server:     cores = 2 on CPUs 0,1; bench on CPUs 2-5
+disk:       69 % full

@@ -1,0 +1,5 @@
+# The varve system user and group that varved.service runs as.
+# Install as /etc/sysusers.d/varve.conf (or /usr/lib/sysusers.d/varve.conf),
+# then run systemd-sysusers. Add client users to the varve group to let
+# them connect to the Unix sockets in /run/varve.
+u varve - "Varve log bus" /var/lib/varve

@@ -1,0 +1,36 @@
+# cargo-deny (https://embarkstudios.github.io/cargo-deny/): advisories, licences, bans and
+# sources for the dependency graph. CI runs `cargo deny --locked check`.
+
+[graph]
+all-features = true
+
+[advisories]
+# RustSec advisories for vulnerabilities and unsound code are errors (the default);
+# unmaintained crates too, direct or transitive, and yanked versions in Cargo.lock.
+unmaintained = "all"
+yanked = "deny"
+ignore = [
+    { id = "RUSTSEC-2025-0057", reason = "fxhash, unmaintained: monoio depends on it" },
+    { id = "RUSTSEC-2026-0542", reason = "humantime, unmaintained: used only by the `varve` command" },
+]
+
+[licenses]
+# The licences the dependency graph uses today. A new one needs a deliberate decision.
+allow = [
+    "Apache-2.0",
+    "MIT",
+    "Unicode-3.0",
+    "Unlicense",
+]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

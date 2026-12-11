@@ -1,0 +1,16 @@
+[package]
+name = "varve-client"
+description = "Shard-aware Rust client for Varve with producer-side batching."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+varve-proto.workspace = true
+monoio.workspace = true
+
+[lints]
+workspace = true

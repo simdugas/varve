@@ -1,0 +1,27 @@
+cargo bench -p varve-proto: criterion median time and throughput
+
+crc32c/hardware/64                          3.0223 ns   19.722 GiB/s
+crc32c/software/64                          17.296 ns   3.4462 GiB/s
+crc32c/hardware/4096                        321.64 ns   11.860 GiB/s
+crc32c/software/4096                        1.6393 µs   2.3271 GiB/s
+crc32c/hardware/1048576                     84.951 µs   11.496 GiB/s
+crc32c/software/1048576                     414.27 µs   2.3573 GiB/s
+batch_encode/none/1x100B                    125.61 ns   759.25 MiB/s
+batch_encode/none/100x100B                  3.0482 µs   3.0553 GiB/s
+batch_encode/none/64x1024B                  8.3461 µs   7.3130 GiB/s
+batch_parse/parse/1x100B                    10.191 ns   15.809 GiB/s
+batch_parse/parse_and_decode/1x100B         49.508 ns   3.2544 GiB/s
+batch_parse/parse_and_decode_once/1x100B    33.692 ns   4.7820 GiB/s
+batch_parse/parse/100x100B                  925.83 ns   11.563 GiB/s
+batch_parse/parse_and_decode/100x100B       3.4141 µs   3.1357 GiB/s
+batch_parse/parse_and_decode_once/100x100B  2.1916 µs   4.8849 GiB/s
+batch_parse/parse/64x1024B                  5.3807 µs   11.520 GiB/s
+batch_parse/parse_and_decode/64x1024B       7.0351 µs   8.8107 GiB/s
+batch_parse/parse_and_decode_once/64x1024B  6.2138 µs   9.9752 GiB/s
+batch_stamp/1x100B                          20.088 ns   8.0206 GiB/s
+batch_stamp/100x100B                        937.12 ns   11.424 GiB/s
+batch_stamp/64x1024B                        5.3923 µs   11.495 GiB/s
+lz4/encode/text                             6.2131 µs   9.8236 GiB/s
+lz4/decode/text                             3.6227 µs   16.848 GiB/s
+lz4/encode/random                           12.360 µs   4.9381 GiB/s
+lz4/decode/random                           7.0222 µs   8.6917 GiB/s

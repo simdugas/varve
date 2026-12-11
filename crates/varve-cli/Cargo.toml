@@ -1,0 +1,32 @@
+[package]
+name = "varve-cli"
+description = "varve: command-line tool for Varve (produce, consume, topics, offsets, stats)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "varve"
+path = "src/main.rs"
+
+[dependencies]
+varve-client.workspace = true
+varve-proto.workspace = true
+monoio.workspace = true
+libc.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+base64.workspace = true
+humantime.workspace = true
+clap_complete.workspace = true
+hdrhistogram.workspace = true
+
+[dev-dependencies]
+varve-server.workspace = true
+
+[lints]
+workspace = true

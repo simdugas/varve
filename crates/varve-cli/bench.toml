@@ -1,0 +1,55 @@
+# Example `varved` config for `varve bench`.
+#
+#   varved -c crates/varve-cli/bench.toml
+#   varve bench bench-group --cpus 2-5                    # one run
+#   varve bench bench-group --max --slo 10ms --cpus 2-5   # the max
+#
+# The durability mode is server-wide (ADR 0008): every topic below gets
+# the mode set here. The topic names say which mode each one is meant to
+# be benched in. To compare the modes, start the server once per mode,
+# changing `durability`, and bench the matching topic each time:
+#
+#   durability = "memory"        ->  varve bench bench-memory
+#   durability = "group_commit"  ->  varve bench bench-group
+#   durability = "fsync"         ->  varve bench bench-fsync
+#
+# Keep the bench threads (`varve bench --cpus`) apart from the server's
+# cores. The server pins core i to the i-th CPU it may run on (ADR 0003):
+# CPUs 0 and 1 with `cores = 2` below, unless it was started under
+# `taskset`. So use e.g. `--cpus 2-5`. Otherwise both compete for the same
+# CPUs and the numbers measure that instead.
+#
+# The bench never deletes data: retention does. Each topic keeps about
+# 1 GiB, so a long run doesn't fill the disk (or, in memory mode, hit
+# `memory_mode_max_bytes`, which would stall the producers).
+
+data_dir = "/var/tmp/varve-bench"
+durability = "group_commit"
+cores = 2
+memory_pool_bytes = "256MiB"
+memory_mode_max_bytes = "4GiB"
+retention_check_interval = "1s"
+log_level = "warn"
+
+[listen]
+tcp_base_port = 7400
+uds_dir = "/var/tmp/varve-bench/sock"
+
+[group_commit]
+interval = "2ms"
+max_pending_bytes = "1MiB"
+
+[[topic]]
+name = "bench-memory"
+segment_bytes = "64MiB"
+retention_bytes = "1GiB"
+
+[[topic]]
+name = "bench-group"
+segment_bytes = "64MiB"
+retention_bytes = "1GiB"
+
+[[topic]]
+name = "bench-fsync"
+segment_bytes = "64MiB"
+retention_bytes = "1GiB"
