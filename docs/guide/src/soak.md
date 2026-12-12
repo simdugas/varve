@@ -177,9 +177,30 @@ exactly, so keep the directory.
 
 ## Results
 
+### 24 hours
+
+2000 rec/s, samples every 60 s, 2 minutes of warmup. AMD Ryzen 5 5600X,
+ext4 on NVMe (Sabrent Rocket 4.0), otherwise idle.
+
+| Mode | Date | Stop about every | Restarts checked (SIGKILL / SIGTERM / killed in recovery) | Records acked | Disk max (bound) | RSS after warmup | RSS slope, 1st / 2nd half | FDs | Ack p99, median of samples | Verdict |
+|---|---|---|---|---:|---|---|---|---|---|---|
+| group_commit | 2026-12-11 | 1 h | 26 (23 / 4 / 6) | 172.8 M | 25.3 MiB (44.9) | ≤ 25.0 MiB | +0.17 ± 0.01 / +0.09 ± 0.01 MiB/h | 55–63, flat | 30.5 ms (30.6 → 30.5) | pass |
+
+The run used `SOAK_KILL_EVERY=1h`, so that each server lived long enough to
+show a slow leak. Median RSS was 23.6 MiB in both the first and the last
+quarter. The 2 MiB/h rise of the 30-minute run below didn't recur.
+
+8 of the 1440 samples had an ack p99 above 200 ms (up to 1.97 s, the
+slowest ack 2.41 s), each for one sample. Each fell in a minute in which
+the disk completed fewer writes and took longer per write and flush. The
+two seen in per-second `iostat` were stalls of a few seconds, with writes
+and flushes taking 14–62 ms instead of about 2. The server reported no
+backpressure. Latency isn't judged, so they don't affect the verdict.
+
+### 30 minutes
+
 30 minutes per mode at 2000 rec/s, a stop about every 5 minutes, samples
-every 15 s, 2 minutes of warmup. AMD Ryzen 5 5600X, ext4 on NVMe. No soak
-of 24 hours has been run yet.
+every 15 s, 2 minutes of warmup, on the same machine.
 
 | Mode | Date | Restarts checked (SIGKILL / SIGTERM / killed in recovery) | Records acked | Disk max (bound) | RSS after warmup | RSS slope, 1st / 2nd half | FDs | Ack p99, median of samples | Verdict |
 |---|---|---|---:|---|---|---|---|---|---|
@@ -187,9 +208,9 @@ of 24 hours has been run yet.
 | fsync | 2026-12-08 | 7 (3 / 5 / 2) | 3.60 M | 24.3 MiB (44.9) | ≤ 24.3 MiB | +0.8 ± 0.2 / +1.8 ± 0.3 MiB/h | 56–60, flat | ~40 ms (38 → 43) | pass ¹ |
 | memory | 2026-12-07 | 6 (3 / 4 / 3) | 3.60 M | — | ≤ 48.1 MiB | −11.8 ± 9.6 / −23.6 ± 8.9 MiB/h | 27, flat | 6.6 ms | pass ² |
 
-The SIGTERM count includes the final stop, and the restart count includes
-the last check. Other builds and benchmarks shared the machine on
-2026-12-07.
+In both tables, the SIGTERM count includes the final stop, and the restart
+count includes the last check. Other builds and benchmarks shared the
+machine on 2026-12-07.
 
 ¹ Judged by the current staging-chunk rule, which was widened after this
 run failed a stricter one: a sync in flight holds its chunks, so 2–7 in use
@@ -200,4 +221,5 @@ slopes of +23 and +21 MiB/h failed it. A 20-minute run without stops showed
 no trend (45 to 48.6 MiB), so the margin was added.
 
 Every restart's ledger check passed. In group_commit mode, RSS rose by about
-2 MiB/h within a server's life, below the limit. The cause isn't confirmed.
+2 MiB/h within a server's life, below the limit; the 24-hour run, with
+longer lifetimes, showed under 0.2 MiB/h.
