@@ -159,8 +159,15 @@ fn rate_and_no_consumers() {
     assert_eq!(t["rate"], 2000);
     assert_eq!(t["consumers"], 0);
     assert_eq!(t["consume"], Value::Null);
-    let rate = t["produce"]["records_per_s"].as_f64().unwrap();
-    assert!((1_000.0..=2_100.0).contains(&rate), "{rate}");
+    let p = &t["produce"];
+    let due_measured = 1_000;
+    let due_in_warmup = 200;
+    let sent = p["ack_latency_us"]["count"].as_u64().unwrap();
+    assert!((due_measured / 2..=due_measured).contains(&sent), "{p}");
+    // Acks count when they arrive, so a stall can move the warmup's into the window.
+    let acked = p["records"].as_u64().unwrap();
+    assert!((1..=due_in_warmup + due_measured).contains(&acked), "{p}");
+    assert_eq!(p["records_per_s"], acked as f64 / 0.5);
 }
 
 #[test]
@@ -248,7 +255,12 @@ fn max_rate_caps_the_ramp_then_the_ramp_is_read_back() {
         ["consumers", "mb_per_s", "records", "records_per_s"]
     );
     assert_eq!(c["consumers"], 1);
-    assert!(c["records"].as_u64().unwrap() >= 2_000, "{c}");
+    let written: u64 = steps
+        .iter()
+        .map(|s| s["ack_latency_us"]["count"].as_u64().unwrap())
+        .sum();
+    assert!(written > 0, "{t}");
+    assert_eq!(c["records"], written, "{t}");
     assert!(c["records_per_s"].as_f64().unwrap() > 0.0, "{c}");
 
     let r = s.varve(
